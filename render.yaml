@@ -1,0 +1,10 @@
+# Render 部署配置：后端 Web 服务（免费档）
+# 文档：https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: campus-layout-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true

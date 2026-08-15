@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.env
+.env.local
+coverage/
+.vscode/
+.DS_Store
+__pycache__/
+*.pyc
+
+# 运行期产物（服务器上随用随生成，不入库）
+backend/uploads/
+backend/exports/
+
+# 大体积本地数据（Grasshopper 本地可视化用，部署不需要）
+rhino_space_matrices_seed_*.json
+*.3dmbak

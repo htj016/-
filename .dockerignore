@@ -1,0 +1,12 @@
+node_modules
+**/node_modules
+backend/uploads
+backend/exports
+backend/__pycache__
+rhino/__pycache__
+**/__pycache__
+rhino_space_matrices_seed_*.json
+*.3dm
+*.3dmbak
+.git
+frontend/dist
