@@ -36,7 +36,9 @@ import {
 const { Dragger } = Upload;
 const { Title, Paragraph, Text } = Typography;
 
-const API_BASE = (import.meta.env.VITE_API_BASE || "http://127.0.0.1:5000").replace(/\/+$/, "");
+// 同源部署（nginx 反代）时把 VITE_API_BASE 显式设为空字符串；
+// 未设置时回落到本地开发地址
+const API_BASE = (import.meta.env.VITE_API_BASE ?? "http://127.0.0.1:5000").replace(/\/+$/, "");
 const CANVAS_SIZE = 900;
 const CANDIDATE_DISPLAY_LIMIT = 12;
 

@@ -1,0 +1,28 @@
+# 腾讯云轻量服务器一体化部署
+# 用法：服务器装好 Docker 后，在本仓库根目录执行
+#   docker compose up -d --build
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    expose:
+      - "5000"
+    volumes:
+      - backend-uploads:/repo/backend/uploads
+      - backend-exports:/repo/backend/exports
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  backend-uploads:
+  backend-exports:
