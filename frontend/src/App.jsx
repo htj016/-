@@ -2138,7 +2138,7 @@ function App() {
 
         <section className="workspace-section">
           <Row gutter={[24, 24]} align="top">
-            <Col xs={24} xl={9}>
+            <Col xs={24} xl={9} className="workspace-aside">
               <Card
                 className="panel-card"
                 title="1. 场地解析"
@@ -2764,20 +2764,129 @@ function App() {
 
             </Col>
 
-            <Col xs={24} xl={15}>
+            <Col xs={24} xl={15} className="workspace-main">
               <Card className="panel-card result-card" title="结果总览">
                 {siteResult ? (
                   <Space orientation="vertical" size={18} style={{ width: "100%" }}>
-                    <div className="field-block">
-                      <Text strong>主显示区缩放</Text>
-                      <Slider
-                        min={0.6}
-                        max={2}
-                        step={0.1}
-                        value={canvasZoom}
-                        onChange={(value) => setCanvasZoom(value)}
-                      />
+                    <div className="canvas-dock">
+                      <div className="field-block">
+                        <Text strong>主显示区缩放</Text>
+                        <Slider
+                          min={0.6}
+                          max={2}
+                          step={0.1}
+                          value={canvasZoom}
+                          onChange={(value) => setCanvasZoom(value)}
+                        />
+                      </div>
+
+                      <div className="canvas-frame">
+                        <div className="canvas-scroll">
+                          <canvas
+                            ref={canvasRef}
+                            width={CANVAS_SIZE}
+                            height={CANVAS_SIZE}
+                            style={{ width: `${Math.round(canvasZoom * 100)}%`, maxWidth: `${Math.round(canvasZoom * 900)}px` }}
+                          />
+                        </div>
+                      </div>
                     </div>
+
+                    {activeFloor?.plan_options?.length ? (
+                      <div className="field-block">
+                        <Text strong>教室布局候选方案</Text>
+                        <Space wrap>
+                          {activeFloor.plan_options.slice(0, 10).map((plan) => (
+                            <Button
+                              key={plan.id}
+                              type={selectedClassroomPlanId === plan.id ? "primary" : "default"}
+                              onClick={() => setSelectedClassroomPlanId(plan.id)}
+                            >
+                              方案 {plan.id}
+                            </Button>
+                          ))}
+                        </Space>
+                        {activeClassroomPlan ? (
+                          <Text type="secondary">
+                            当前方案 {activeClassroomPlan.id}：{activeClassroomPlan.count} 间，噪音{" "}
+                            {Math.round(activeClassroomPlan.noise_score_sum ?? 0)}
+                          </Text>
+                        ) : null}
+                      </div>
+                    ) : null}
+
+                    {layerOptions.length ? (
+                      <div className="field-block">
+                        <Text strong>叠加显示楼层</Text>
+                        <Space wrap>
+                          {layerOptions.map((option) => (
+                            <Switch
+                              key={option.value}
+                              checkedChildren={option.label}
+                              unCheckedChildren={option.label}
+                              checked={visibleLayerKeys.includes(option.value)}
+                              onChange={(checked) =>
+                                setVisibleLayerKeys((prev) =>
+                                  checked ? Array.from(new Set([...prev, option.value])) : prev.filter((item) => item !== option.value),
+                                )
+                              }
+                            />
+                          ))}
+                        </Space>
+                      </div>
+                    ) : null}
+
+                    <Space wrap>
+                      <Tag color="gold">热力图：网格权重</Tag>
+                      <Tag color="gold">金框：推荐操场</Tag>
+                      <Tag color="success">绿框：当前操场</Tag>
+                      <Tag color="geekblue">蓝色格子：走廊</Tag>
+                      <Tag color="cyan">首层功能空间</Tag>
+                      <Tag color="orange">F：固定楼梯</Tag>
+                      <Tag color="red">S：新增楼梯</Tag>
+                      {classroomFloorInputs.map((floor) => (
+                        <Tag key={floor.floorIndex}>
+                          <span
+                            className="legend-swatch"
+                            style={{
+                              backgroundColor: classroomPalette[floor.floorIndex % classroomPalette.length],
+                              borderColor: classroomStroke[floor.floorIndex % classroomStroke.length],
+                            }}
+                          />
+                          {floor.floorIndex + 1}F 教室
+                        </Tag>
+                      ))}
+                      {activityResult?.floors?.map((floor) => {
+                        const paletteIndex = Math.max(0, floor.floor_index - 2) % activityPalette.length;
+                        return (
+                          <Tag key={`activity-legend-${floor.floor_index}`}>
+                            <span
+                              className="legend-swatch legend-swatch-dashed"
+                              style={{
+                                backgroundColor: activityPalette[paletteIndex],
+                                borderColor: activityStroke[paletteIndex],
+                              }}
+                            />
+                            {floor.label}
+                          </Tag>
+                        );
+                      })}
+                      {walkwayResult?.floors?.map((floor) => {
+                        const paletteIndex = Math.max(0, floor.floor_index - 2) % walkwayPalette.length;
+                        return (
+                          <Tag key={`walkway-legend-${floor.floor_index}`}>
+                            <span
+                              className="legend-swatch"
+                              style={{
+                                backgroundColor: walkwayPalette[paletteIndex],
+                                borderColor: walkwayStroke[paletteIndex],
+                              }}
+                            />
+                            {floor.label}
+                          </Tag>
+                        );
+                      })}
+                    </Space>
 
                     <Card size="small" title="方案种子范围">
                       <Space orientation="vertical" size={10} style={{ width: "100%" }}>
@@ -3006,113 +3115,6 @@ function App() {
                         </Text>
                       </Space>
                     </Card>
-
-                    <div className="canvas-frame">
-                      <div className="canvas-scroll">
-                        <canvas
-                          ref={canvasRef}
-                          width={CANVAS_SIZE}
-                          height={CANVAS_SIZE}
-                          style={{ width: `${Math.round(canvasZoom * 100)}%`, maxWidth: `${Math.round(canvasZoom * 900)}px` }}
-                        />
-                      </div>
-                    </div>
-
-                    {activeFloor?.plan_options?.length ? (
-                      <div className="field-block">
-                        <Text strong>教室布局候选方案</Text>
-                        <Space wrap>
-                          {activeFloor.plan_options.slice(0, 10).map((plan) => (
-                            <Button
-                              key={plan.id}
-                              type={selectedClassroomPlanId === plan.id ? "primary" : "default"}
-                              onClick={() => setSelectedClassroomPlanId(plan.id)}
-                            >
-                              方案 {plan.id}
-                            </Button>
-                          ))}
-                        </Space>
-                        {activeClassroomPlan ? (
-                          <Text type="secondary">
-                            当前方案 {activeClassroomPlan.id}：{activeClassroomPlan.count} 间，噪音{" "}
-                            {Math.round(activeClassroomPlan.noise_score_sum ?? 0)}
-                          </Text>
-                        ) : null}
-                      </div>
-                    ) : null}
-
-                    {layerOptions.length ? (
-                      <div className="field-block">
-                        <Text strong>叠加显示楼层</Text>
-                        <Space wrap>
-                          {layerOptions.map((option) => (
-                            <Switch
-                              key={option.value}
-                              checkedChildren={option.label}
-                              unCheckedChildren={option.label}
-                              checked={visibleLayerKeys.includes(option.value)}
-                              onChange={(checked) =>
-                                setVisibleLayerKeys((prev) =>
-                                  checked ? Array.from(new Set([...prev, option.value])) : prev.filter((item) => item !== option.value),
-                                )
-                              }
-                            />
-                          ))}
-                        </Space>
-                      </div>
-                    ) : null}
-
-                    <Space wrap>
-                      <Tag color="gold">热力图：网格权重</Tag>
-                      <Tag color="gold">金框：推荐操场</Tag>
-                      <Tag color="success">绿框：当前操场</Tag>
-                      <Tag color="geekblue">蓝色格子：走廊</Tag>
-                      <Tag color="cyan">首层功能空间</Tag>
-                      <Tag color="orange">F：固定楼梯</Tag>
-                      <Tag color="red">S：新增楼梯</Tag>
-                      {classroomFloorInputs.map((floor) => (
-                        <Tag key={floor.floorIndex}>
-                          <span
-                            className="legend-swatch"
-                            style={{
-                              backgroundColor: classroomPalette[floor.floorIndex % classroomPalette.length],
-                              borderColor: classroomStroke[floor.floorIndex % classroomStroke.length],
-                            }}
-                          />
-                          {floor.floorIndex + 1}F 教室
-                        </Tag>
-                      ))}
-                      {activityResult?.floors?.map((floor) => {
-                        const paletteIndex = Math.max(0, floor.floor_index - 2) % activityPalette.length;
-                        return (
-                          <Tag key={`activity-legend-${floor.floor_index}`}>
-                            <span
-                              className="legend-swatch legend-swatch-dashed"
-                              style={{
-                                backgroundColor: activityPalette[paletteIndex],
-                                borderColor: activityStroke[paletteIndex],
-                              }}
-                            />
-                            {floor.label}
-                          </Tag>
-                        );
-                      })}
-                      {walkwayResult?.floors?.map((floor) => {
-                        const paletteIndex = Math.max(0, floor.floor_index - 2) % walkwayPalette.length;
-                        return (
-                          <Tag key={`walkway-legend-${floor.floor_index}`}>
-                            <span
-                              className="legend-swatch"
-                              style={{
-                                backgroundColor: walkwayPalette[paletteIndex],
-                                borderColor: walkwayStroke[paletteIndex],
-                              }}
-                            />
-                            {floor.label}
-                          </Tag>
-                        );
-                      })}
-                    </Space>
 
                     <Collapse
                       size="small"

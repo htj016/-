@@ -321,3 +321,41 @@ select {
     border-radius: 24px;
   }
 }
+
+/* ---- 双栏工作台：左侧步骤面板 sticky，右侧画布优先 ---- */
+@media (min-width: 1200px) {
+  .workspace-aside {
+    position: sticky;
+    top: 86px;
+    align-self: flex-start;
+    max-height: calc(100vh - 102px);
+    overflow-y: auto;
+    padding-right: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(15, 118, 110, 0.35) transparent;
+  }
+
+  .workspace-aside::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .workspace-aside::-webkit-scrollbar-thumb {
+    background: rgba(15, 118, 110, 0.3);
+    border-radius: 999px;
+  }
+
+  .canvas-dock {
+    position: sticky;
+    top: 86px;
+    z-index: 6;
+    padding: 14px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.97);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+  }
+}
+
+.canvas-dock {
+  display: grid;
+  gap: 12px;
+}
