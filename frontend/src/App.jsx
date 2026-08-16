@@ -2049,7 +2049,7 @@ function App() {
       value: siteResult?.boundary?.length ?? 0,
     },
     {
-      title: "权重范围",
+      title: "噪声权重范围",
       value: siteResult ? `${siteResult.cell_weights?.min ?? 0} - ${siteResult.cell_weights?.max ?? 0}` : "--",
     },
   ];
@@ -2085,10 +2085,10 @@ function App() {
               多阶段交互流程
             </Tag>
             <Title className="hero-title" level={1}>
-              从场地噪音权重推荐操场位置，再到楼梯、走廊、多层教室和活动空间生成，一次打通整条空间布局流程
+              建筑平面设计智能体（v3.0）
             </Title>
             <Paragraph className="hero-copy">
-              v3.0 在上一版本基础上增加了模型导出和多方案对比模块
+              从四向边界噪声权重推荐操场位置，再到楼梯、走廊、多层教室与活动空间生成，一次打通整条空间布局流程。本版本新增 Rhino 模型导出与多方案雷达对比。
             </Paragraph>
 
             <Row gutter={[16, 16]}>
@@ -2180,16 +2180,18 @@ function App() {
 
                   <Row gutter={[12, 12]}>
                     {[
-                      ["top", "上边权重"],
-                      ["right", "右边权重"],
-                      ["bottom", "下边权重"],
-                      ["left", "左边权重"],
+                      ["top", "北侧噪声权重（dB）"],
+                      ["right", "东侧噪声权重（dB）"],
+                      ["bottom", "南侧噪声权重（dB）"],
+                      ["left", "西侧噪声权重（dB）"],
                     ].map(([key, label]) => (
                       <Col xs={24} sm={12} key={key}>
                         <div className="field-block">
                           <Text strong>{label}</Text>
                           <InputNumber
                             className="full-width"
+                            min={0}
+                            max={120}
                             value={edgeWeights[key]}
                             onChange={(value) =>
                               setEdgeWeights((prev) => ({
